@@ -1,0 +1,16 @@
+Nº Factura,Fecha,Cliente,Email,Teléfono,Estado,Método Pago
+F001,2025-07-11,Laura Gómez,laura@gmail.com,3012223344,Pendiente,Efectivo
+F001,2025-07-14,Laura Gómez,laura@gmail.com,3012223344,Pendiente,Tarjeta
+F001,2025-07-17,Ana Torres,ana@gmail.com,3001112233,Pendiente,Transferencia
+F002,2025-07-26,Laura Gómez,laura@gmail.com,3012223344,Pendiente,Tarjeta
+F002,2025-07-01,Juan Rojas,juanr@gmail.com,3109988776,Pendiente,Transferencia
+F002,2025-07-08,Laura Gómez,laura@gmail.com,3012223344,Pagada,Tarjeta
+F003,2025-07-05,Ana Torres,ana@gmail.com,3001112233,Pagada,Efectivo
+F003,2025-07-02,Ana Torres,ana@gmail.com,3001112233,Pendiente,Efectivo
+F003,2025-07-20,Laura Gómez,laura@gmail.com,3012223344,Pagada,Tarjeta
+F003,2025-07-30,Laura Gómez,laura@gmail.com,3012223344,Pendiente,Efectivo
+F003,2025-07-05,Ana Torres,ana@gmail.com,3001112233,Pendiente,Tarjeta
+F004,2025-07-30,Juan Rojas,juanr@gmail.com,3109988776,Pagada,Tarjeta
+F004,2025-07-31,Laura Gómez,laura@gmail.com,3012223344,Pendiente,Tarjeta
+F004,2025-07-08,Laura Gómez,laura@gmail.com,3012223344,Pagada,Tarjeta
+F004,2025-07-21,Ana Torres,ana@gmail.com,3001112233,Pagada,Efectivo

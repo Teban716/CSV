@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cargador de Archivos CSV</title>
+    <link rel="stylesheet" href="../css/csv-styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Cargador de Archivos CSV</h1>
+            <p>Visualiza y analiza datos CSV de manera profesional</p>
+        </div>
+
+        <div class="content">
+            <!-- Sección de archivos disponibles -->
+            <div class="file-section">
+                <div class="file-section-header">
+                    <h2>Archivos CSV Disponibles</h2>
+                    <button class="btn btn-secondary" onclick="restoreAllFiles()" style="font-size: 0.8em; padding: 8px 16px;">
+                        Restaurar Archivos
+                    </button>
+                </div>
+                <div class="file-grid">
+                    <div class="file-card" data-file="facturas.csv">
+                        <div class="file-name">Facturas</div>
+                        <div class="file-info">Datos de facturas con información de clientes y métodos de pago</div>
+                    </div>
+                    <div class="file-card" data-file="clientes.csv">
+                        <div class="file-name">Clientes</div>
+                        <div class="file-info">Información de clientes registrados en el sistema</div>
+                    </div>
+                    <div class="file-card" data-file="medicamentos.csv">
+                        <div class="file-name">Medicamentos</div>
+                        <div class="file-info">Catálogo de medicamentos y suplementos disponibles</div>
+                    </div>
+                    <div class="file-card" data-file="detalles_factura.csv">
+                        <div class="file-name">Detalles de Factura</div>
+                        <div class="file-info">Detalles de productos y cantidades en cada factura</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de carga de archivos -->
+            <div class="upload-section">
+                <div class="upload-text">
+                    <h3>Cargar Archivo CSV Personalizado</h3>
+                    <p>Arrastra y suelta tu archivo aquí o haz clic para seleccionar</p>
+                </div>
+                <input type="file" id="fileInput" accept=".csv" style="display: none;">
+                <button class="btn" onclick="document.getElementById('fileInput').click()">
+                    Seleccionar Archivo CSV
+                </button>
+            </div>
+
+
+
+            <!-- Tabla de datos -->
+            <div id="tableContainer" class="table-container hidden">
+                <div class="table-header">
+                    <span id="tableTitle">Datos del Archivo CSV</span>
+                    <div class="table-actions">
+                        <button class="btn btn-secondary" onclick="exportToCSV()">
+                            Exportar CSV
+                        </button>
+                        <button class="btn btn-danger" onclick="clearCSV()">
+                            Eliminar CSV
+                        </button>
+                    </div>
+                </div>
+                <div id="tableContent"></div>
+            </div>
+
+            <!-- Loading -->
+            <div id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Procesando archivo CSV...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentData = null;
+        let currentFileName = '';
+
+        // Cargar archivos predefinidos
+        document.querySelectorAll('.file-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const fileName = this.getAttribute('data-file');
+                loadCSVFile(fileName);
+                
+                // Actualizar selección visual
+                document.querySelectorAll('.file-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+
+        // Manejar archivos subidos por el usuario
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                loadUserFile(file);
+            }
+        });
+
+        // Drag and drop
+        const uploadSection = document.querySelector('.upload-section');
+        uploadSection.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#764ba2';
+            this.style.background = '#f0f4ff';
+        });
+
+        uploadSection.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#667eea';
+            this.style.background = '#f8f9fa';
+        });
+
+        uploadSection.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#667eea';
+            this.style.background = '#f8f9fa';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type === 'text/csv') {
+                loadUserFile(files[0]);
+            }
+        });
+
+        function loadCSVFile(fileName) {
+            showLoading();
+            currentFileName = fileName;
+            
+            fetch(`../csv/${fileName}`)
+                .then(response => response.text())
+                .then(data => {
+                    processCSVData(data, fileName);
+                    hideLoading();
+                })
+                .catch(error => {
+                    console.error('Error cargando archivo:', error);
+                    hideLoading();
+                    alert('Error al cargar el archivo CSV');
+                });
+        }
+
+        function loadUserFile(file) {
+            showLoading();
+            currentFileName = file.name;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                processCSVData(e.target.result, file.name);
+                hideLoading();
+            };
+            reader.readAsText(file);
+        }
+
+        function processCSVData(csvText, fileName) {
+            const lines = csvText.trim().split('\n');
+            const headers = lines[0].split(',');
+            const data = lines.slice(1).map(line => {
+                const values = line.split(',');
+                const row = {};
+                headers.forEach((header, index) => {
+                    row[header.trim()] = values[index] ? values[index].trim() : '';
+                });
+                return row;
+            });
+
+            currentData = { headers, data };
+            displayData(headers, data, fileName);
+        }
+
+        function displayData(headers, data, fileName) {
+            const tableContent = document.getElementById('tableContent');
+            const tableTitle = document.getElementById('tableTitle');
+            
+            tableTitle.textContent = `${fileName} (${data.length} registros)`;
+            
+            let tableHTML = '<table class="csv-table">';
+            
+            // Headers
+            tableHTML += '<thead><tr>';
+            headers.forEach(header => {
+                tableHTML += `<th>${header}</th>`;
+            });
+            tableHTML += '</tr></thead>';
+            
+            // Data rows
+            tableHTML += '<tbody>';
+            data.forEach(row => {
+                tableHTML += '<tr>';
+                headers.forEach(header => {
+                    tableHTML += `<td>${row[header] || ''}</td>`;
+                });
+                tableHTML += '</tr>';
+            });
+            tableHTML += '</tbody></table>';
+            
+            tableContent.innerHTML = tableHTML;
+            
+            // Mostrar contenedor de tabla
+            document.getElementById('tableContainer').classList.remove('hidden');
+        }
+
+
+
+        function showLoading() {
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('tableContainer').classList.add('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.add('hidden');
+        }
+
+        function exportToCSV() {
+            if (!currentData) return;
+            
+            let csvContent = currentData.headers.join(',') + '\n';
+            currentData.data.forEach(row => {
+                const values = currentData.headers.map(header => row[header] || '');
+                csvContent += values.join(',') + '\n';
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = currentFileName;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function clearCSV() {
+            if (confirm('¿Estás seguro de que deseas eliminar el archivo CSV cargado?')) {
+                // Limpiar datos
+                currentData = null;
+                currentFileName = '';
+                
+                // Ocultar tabla
+                document.getElementById('tableContainer').classList.add('hidden');
+                
+                // Limpiar selección de archivos predefinidos
+                document.querySelectorAll('.file-card').forEach(c => c.classList.remove('selected'));
+                
+                // Limpiar input de archivo
+                document.getElementById('fileInput').value = '';
+                
+                // Eliminar el archivo de la lista de archivos disponibles
+                const fileCard = document.querySelector(`[data-file="${currentFileName}"]`);
+                if (fileCard) {
+                    fileCard.style.display = 'none';
+                }
+                
+                // Mostrar mensaje de confirmación
+                alert('Archivo CSV eliminado correctamente');
+            }
+        }
+
+        function restoreAllFiles() {
+            // Restaurar todos los archivos ocultos
+            document.querySelectorAll('.file-card').forEach(card => {
+                card.style.display = 'block';
+            });
+            
+            // Limpiar selección
+            document.querySelectorAll('.file-card').forEach(c => c.classList.remove('selected'));
+            
+            // Limpiar datos actuales
+            currentData = null;
+            currentFileName = '';
+            
+            // Ocultar tabla
+            document.getElementById('tableContainer').classList.add('hidden');
+            
+            // Limpiar input de archivo
+            document.getElementById('fileInput').value = '';
+            
+            alert('Todos los archivos han sido restaurados');
+        }
+
+        // Cargar el primer archivo por defecto
+        window.addEventListener('load', function() {
+            loadCSVFile('facturas.csv');
+            document.querySelector('[data-file="facturas.csv"]').classList.add('selected');
+        });
+    </script>
+</body>
+</html>

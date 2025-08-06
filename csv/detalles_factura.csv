@@ -1,0 +1,16 @@
+ID,Nº Factura,Medicamento,Cantidad,Precio Unitario,Total Línea
+1,F001,Suplemento Vitamínico,1,40,40
+2,F001,Antiparasitario Oral,1,55,55
+3,F001,Pomada Cicatrizante,1,65,65
+4,F002,Suplemento Vitamínico,4,40,160
+5,F002,Antibiótico Canino,3,90,270
+6,F002,Pomada Cicatrizante,2,65,130
+7,F003,Antiparasitario Oral,4,55,220
+8,F003,Antiparasitario Oral,2,55,110
+9,F003,Antiparasitario Oral,1,55,55
+10,F003,Pomada Cicatrizante,2,65,130
+11,F003,Suplemento Vitamínico,3,40,120
+12,F004,Suplemento Vitamínico,3,40,120
+13,F004,Antiparasitario Oral,4,55,220
+14,F004,Suplemento Vitamínico,1,40,40
+15,F004,Antibiótico Canino,1,90,90
